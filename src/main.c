@@ -10,6 +10,7 @@
  * everything drawn with SDL_RenderGeometry: no image assets.
  */
 
+#include "arcade.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1707,7 +1708,7 @@ handle(SDL_Event *e)
     float lx = logicalX(e->tfinger.x, e->tfinger.y), ly = logicalY(e->tfinger.x, e->tfinger.y);
     if (nfingers < MAXFINGERS) {
       fingers[nfingers].id = e->tfinger.fingerId;
-      fingers[nfingers].side = lx < 0.5f ? -1 : 1;
+      fingers[nfingers].side = lx < arcade_option("ARCADE_SPLIT",50,35,65)/100.f ? -1 : 1;
       nfingers++;
     }
     recountFingers();

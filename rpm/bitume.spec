@@ -1,7 +1,7 @@
 Name:       bitume
 Summary:    Two-button retro road racer
 Version:    1.0
-Release:    1
+Release:    2
 License:    GPLv3+
 Source0:    %{name}-%{version}.tar.bz2
 BuildRequires:  pkgconfig(sdl2)

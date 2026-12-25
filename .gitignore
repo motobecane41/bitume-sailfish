@@ -1,3 +1,14 @@
 bitume
 RPMS/
 .phone
+.codegraph/
+.sfdk/
+documentation.list
+*.o
+*.d
+*.known_hosts
+.env
+.env.*
+__pycache__/
+/capture*.png
+/apercu*.png
