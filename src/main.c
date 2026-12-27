@@ -10,7 +10,7 @@
  * everything drawn with SDL_RenderGeometry: no image assets.
  */
 
-#include "arcade.h"
+#include "arcade_sdl.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1538,38 +1538,23 @@ renderWorld(void)
 }
 
 static void
-drawArrows(void)
-{
-  int i, side;
-  float s = LH * 0.08f, cy = LH * 0.88f;
-  for (side = -1; side <= 1; side += 2) {
-    int held = side < 0 ? leftHeld : rightHeld;
-    float cx = side < 0 ? LW * 0.07f : LW * 0.93f;
-    SDL_SetRenderDrawColor(ren, 255, 255, 255, held ? 170 : 60);
-    for (i = 0; i < (int)s; i++) {
-      float h = s - i;
-      rect(cx + side * (i - s / 2), cy - h / 2, 1, h);
-    }
-  }
-}
-
-static void
 drawHud(void)
 {
   char b[64];
   SDL_Color tc = timeLeft < 6 && fmodf(stateTime, 0.5f) < 0.25f ? RED : WHITE;
 
-  text("TEMPS", 8, 6, 1.5f, YELLOW);
+  text("TEMPS", 70, 6, 1.5f, YELLOW);
   snprintf(b, sizeof b, "%d", (int)ceilf(timeLeft));
-  text(b, 8, 19, 4, tc);
+  text(b, 70, 19, 4, tc);
   text("SCORE", LW - 8 - textWidth("SCORE", 1.5f), 6, 1.5f, YELLOW);
   snprintf(b, sizeof b, "%d", score);
   text(b, LW - 8 - textWidth(b, 2.5f), 19, 2.5f, WHITE);
   snprintf(b, sizeof b, "TOUR %d  -  %s", lap + 1, ENVS[zoneIdx].name);
   textC(b, 6, 1.5f, YELLOW);
   snprintf(b, sizeof b, "%d", (int)(speed / MAXSPEED * 290));
-  text(b, LW - 70 - textWidth(b, 3), LH - 30, 3, WHITE);
-  text("KM/H", LW - 66, LH - 18, 1.5f, WHITE);
+  int speedX = LW - 2*arcade_scaled(LH*9/100) - LH/18 - 12;
+  text(b, speedX - textWidth(b, 3), LH - 42, 3, WHITE);
+  text("KM/H", speedX - textWidth("KM/H", 1.5f), LH - 18, 1.5f, WHITE);
 }
 
 static void
@@ -1601,7 +1586,7 @@ render(void)
   }
   else {
     drawHud();
-    drawArrows();
+    arcade_draw_sides(ren,LW,LH,LH*83/100,leftHeld,rightHeld);
     if (msgTime > 0 && state == S_RACE)
       textC(msg, LH * 0.25f, 2, msg[0] == 'A' && msg[1] == 'I' ? RED : YELLOW);
     if (state == S_COUNT) {
@@ -1625,6 +1610,7 @@ render(void)
     }
   }
 
+  arcade_draw_close(ren,LW,LH,0);
   /* show the landscape scene on the (portrait) window */
   SDL_SetRenderTarget(ren, NULL);
   SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
@@ -1706,6 +1692,7 @@ handle(SDL_Event *e)
   switch (e->type) {
   case SDL_FINGERDOWN: {
     float lx = logicalX(e->tfinger.x, e->tfinger.y), ly = logicalY(e->tfinger.x, e->tfinger.y);
+    if (arcade_close_hit(LW,LH,lx*LW,ly*LH)) { arcade_request_exit(); return; }
     if (nfingers < MAXFINGERS) {
       fingers[nfingers].id = e->tfinger.fingerId;
       fingers[nfingers].side = lx < arcade_option("ARCADE_SPLIT",50,35,65)/100.f ? -1 : 1;
